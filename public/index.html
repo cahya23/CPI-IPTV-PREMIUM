@@ -542,7 +542,13 @@ function streamUrl(host,kind,u,p,id,ext){
   const scheme=h.protocol.replace(':','');
   return '/stream/'+scheme+'/'+h.host+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
  }catch(e){
-  return host.replace(/\/+$/,'')+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
+  try{
+   const h=new URL('http://'+String(host).replace(/^\/+/, ''));
+   const scheme=h.protocol.replace(':','');
+   return '/stream/'+scheme+'/'+h.host+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
+  }catch(e2){
+   return host.replace(/\/+$/,'')+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
+  }
  }
 }
 
@@ -563,8 +569,10 @@ function playCurrent(){
   message('Format film: '+ext+' | ID tersedia: '+Boolean(currentStream.stream_id));
  }
  const kind=type==='movie'?'movie':'live';
- const direct=account.host.replace(/\/+$/,'')+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
- url=streamUrl(account.host,kind,u,p,id,ext);
+ const hostNorm=account.host.trim().replace(/\/+$/,'');
+ const hostUrl=/^https?:\/\//i.test(hostNorm)?hostNorm:'http://'+hostNorm;
+ const direct=hostUrl+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
+ url=streamUrl(hostUrl,kind,u,p,id,ext);
 
  currentMovieUrl=type==='movie'?direct:null;
  const vlcButton=document.getElementById('vlcButton');
