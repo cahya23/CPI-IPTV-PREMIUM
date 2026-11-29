@@ -26,9 +26,15 @@ function json(data, status = 200) {
   });
 }
 
+function normalizeHost(host) {
+  const h = String(host || '').trim().replace(/\/+$/, '');
+  if (!h) return '';
+  return /^https?:\/\//i.test(h) ? h : 'http://' + h;
+}
+
 function hostAllowed(host) {
   try {
-    const u = new URL(host);
+    const u = new URL(normalizeHost(host));
     if (!['http:', 'https:'].includes(u.protocol)) return false;
     return ALLOWED_HOSTS.has(u.hostname);
   } catch {
@@ -38,7 +44,7 @@ function hostAllowed(host) {
 
 async function connectXtream(host, username, password, action) {
   if (!hostAllowed(host)) throw new Error('Host server tidak diizinkan');
-  const base = new URL(host);
+  const base = new URL(normalizeHost(host));
   const api = new URL('/player_api.php', base.origin);
   api.searchParams.set('username', username);
   api.searchParams.set('password', password);
