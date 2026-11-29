@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFile, spawn } = require('child_process');
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 const hlsJobs = new Map();
 const actions = [
   'get_live_streams',
