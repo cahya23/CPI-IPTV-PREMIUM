@@ -536,6 +536,17 @@ function playWithVLC(){
  }
 }
 
+function streamUrl(host,kind,u,p,id,ext){
+ try{
+  const h=new URL(host);
+  const scheme=h.protocol.replace(':','');
+  return '/stream/'+scheme+'/'+h.host+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
+ }catch(e){
+  return host.replace(/\/+$/,'')+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
+ }
+}
+
+
 function playCurrent(){
  if(!currentStream||!account)return;
 
@@ -550,12 +561,12 @@ function playCurrent(){
  if(type==='movie'){
   ext=currentStream.container_extension||'mp4';
   message('Format film: '+ext+' | ID tersedia: '+Boolean(currentStream.stream_id));
-  url=account.host.replace(/\/+$/,'')+'/movie/'+u+'/'+p+'/'+id+'.'+ext;
- }else{
-  url=account.host.replace(/\/+$/,'')+'/live/'+u+'/'+p+'/'+id+'.'+ext;
  }
+ const kind=type==='movie'?'movie':'live';
+ const direct=account.host.replace(/\/+$/,'')+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
+ url=streamUrl(account.host,kind,u,p,id,ext);
 
- currentMovieUrl=type==='movie'?url:null;
+ currentMovieUrl=type==='movie'?direct:null;
  const vlcButton=document.getElementById('vlcButton');
  if(vlcButton)vlcButton.style.display=type==='movie'?'block':'none';
  const subtitleButton=document.getElementById('subtitleScan');
