@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPI IPTV PREMIUM</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js">
+
+// NAVIGASI REMOTE ANDROID TV
+document.addEventListener('keydown',function(e){
+ const el=document.activeElement;
+ if(!el || !el.classList.contains('card')) return;
+
+ const cards=[...document.querySelectorAll('#list .card:not([hidden])')];
+ const index=cards.indexOf(el);
+ if(index<0) return;
+
+ if(e.key==='ArrowLeft'){
+  const categories=document.querySelectorAll('#categoryBar .category-button');
+  if(categories.length){
+   e.preventDefault();
+   const selected=[...categories].find(b=>b.style.background==='rgb(213, 173, 69)');
+   const target=selected||categories[0];
+   target.focus();
+   target.scrollIntoView({block:'nearest'});
+  }
+  return;
+ }
+
+ const columns=Math.max(1,
+  getComputedStyle(document.getElementById('list'))
+  .gridTemplateColumns.split(' ').length
+ );
+
+ let target=-1;
+ switch(e.key){
+  case 'ArrowRight': target=index+1; break;
+  case 'ArrowLeft': target=index-1; break;
+  case 'ArrowDown': target=index+columns; break;
+  case 'ArrowUp': target=index-columns; break;
+  case 'Enter':
+  case ' ':
+   e.preventDefault();
+   el.click();
+   return;
+  default: return;
+ }
+
+ if(target>=0 && target<cards.length){
+  e.preventDefault();
+  cards[target].focus();
+  cards[target].scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+});
+
+
+
+// NAVIGASI SIDEBAR KATEGORI ANDROID TV
+document.addEventListener('keydown',function(e){
+ const el=document.activeElement;
+ if(!el || !el.classList.contains('category-button')) return;
+
+ const buttons=[...document.querySelectorAll('#categoryBar .category-button')];
+ const index=buttons.indexOf(el);
+ if(index<0) return;
+
+ if(e.key==='ArrowDown' || e.key==='ArrowUp'){
+  const target=e.key==='ArrowDown'?index+1:index-1;
+  if(target>=0 && target<buttons.length){
+   e.preventDefault();
+   buttons[target].focus();
+   buttons[target].scrollIntoView({block:'nearest'});
+  }
+ }else if(e.key==='ArrowRight'){
+  const first=document.querySelector('#list .card:not([hidden])');
+  if(first){
+   e.preventDefault();
+   first.focus();
+   first.scrollIntoView({block:'nearest'});
+  }
+ }
+});
+
+// PULIHKAN AKUN IPTV SETELAH REFRESH
+window.addEventListener('load',function(){
+ try{
+  const saved=localStorage.getItem('cpi_iptv_account');
+  if(!saved)return;
+  const data=JSON.parse(saved);
+  if(!data.host || !data.username || !data.password)return;
+  document.getElementById('host').value=data.host;
+  document.getElementById('username').value=data.username;
+  document.getElementById('password').value=data.password;
+  login();
+ }catch(e){
+  message('Akun tersimpan tidak dapat dibaca.');
+ }
+});
+
+
+
+// NAVIGASI TOMBOL PANAH KATEGORI
+document.addEventListener('keydown',function(e){
+ const el=document.activeElement;
+ if(!el || !el.classList.contains('category-scroll-button')) return;
+
+ const buttons=[...document.querySelectorAll('#categoryBar .category-button')];
+ if(e.key==='ArrowDown'){
+  e.preventDefault();
+  document.querySelector('#categoryBar .category-button')?.focus();
+ }else if(e.key==='ArrowUp'){
+  e.preventDefault();
+  const last=buttons[buttons.length-1];
+  if(last)last.focus();
+ }
+});
+
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b13;color:white;font-family:Arial}
+header{padding:20px;background:#111827;border-bottom:2px solid #d5ad45}
+h1{color:#e8bd55;font-size:23px}
+main{padding:15px}
+input{width:100%;padding:12px;margin:7px 0;background:#172235;color:white;border:1px solid #d5ad45;border-radius:8px}
+button{background:#202a3b;color:white;border:1px solid #d5ad45;padding:12px;border-radius:8px;margin:4px}
+#loginBtn{background:#d5ad45;color:#111;width:100%;font-weight:bold}
+nav{padding:12px 0}
+video{width:100%;background:#000;border-radius:10px;max-height:280px}
+.card{background:#172235;border:1px solid #344158;padding:14px;margin:8px 0;border-radius:8px;cursor:pointer}
+.card:active{background:#35445c}
+#status{color:#e8bd55;padding:10px}
+h2{color:#e8bd55}
+video::cue{color:white;background:rgba(0,0,0,.85);font-size:18px;text-shadow:1px 1px 2px black}
+/* MODE ANDROID TV */
+@media (min-width:800px){
+ #list{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+ }
+ #list .card{
+  margin:0;
+  min-height:65px;
+  display:flex;
+  align-items:center;
+  font-size:17px;
+ }
+}
+.card:focus{
+ outline:3px solid #e8bd55;
+ border-color:#e8bd55;
+ background:#35445c;
+}
+button:focus,select:focus,input:focus{
+ outline:3px solid #e8bd55;
+}
+
+#categoryBar .category-button:focus{
+ outline:3px solid #e8bd55;
+ outline-offset:2px;
+ background:#d5ad45 !important;
+ color:#111 !important;
+ transform:scale(1.04);
+}
+#categoryBar{
+ scroll-behavior:smooth;
+}
+
+@media (min-width:800px){
+ #tvContent{
+  display:grid;
+  grid-template-columns:220px minmax(0,1fr);
+  gap:18px;
+  align-items:start;
+ }
+ #categoryBar{
+  display:flex;
+  flex-direction:column;
+  overflow-y:auto;
+  overflow-x:hidden;
+  height:70vh;
+  max-height:70vh;
+  align-items:stretch;
+ }
+ #categoryBar .category-scroll-button{
+  flex-shrink:0;
+  position:sticky;
+  z-index:5;
+ }
+ #categoryBar .category-scroll-button:first-child{
+  top:0;
+ }
+ #categoryBar .category-scroll-button:last-child{
+  bottom:0;
+ }
+ #categoryBar .category-button{
+  width:100%;
+  min-height:48px;
+  text-align:left;
+  margin:2px 0;
+ }
+ #channelArea{min-width:0}
+}
+
+.category-scroll-button{
+ width:100%;
+ min-height:46px;
+ background:#d5ad45;
+ color:#111;
+ font-weight:bold;
+ font-size:16px;
+ border:2px solid #e8bd55;
+ border-radius:8px;
+ cursor:pointer;
+}
+.category-scroll-button:focus{
+ outline:3px solid white;
+ outline-offset:2px;
+ background:#fff;
+ color:#111;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>CPI IPTV PREMIUM</h1>
+<p>YOUR ENTERTAINMENT WORLD</p>
+</header>
+<main>
+<h2>LOGIN IPTV</h2>
+<input id="host" placeholder="Server URL">
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn" onclick="login()">CONNECT IPTV</button>
+<div id="status">Silakan login akun IPTV.</div>
+
+<h2>PEMUTAR LIVE TV</h2>
+<video id="player" controls playsinline></video>
+<button id="audioScan" onclick="scanAudio()" style="background:#d5ad45;color:#111;font-weight:bold;width:100%;padding:12px;margin-top:8px">SCAN AUDIO FILM</button>
+<select id="audioSelect" style="display:none;width:100%;padding:10px;background:#222;color:white;margin-top:8px">
+<option value="-1">Pilih Audio</option>
+</select>
+<button id="subtitleScan" onclick="scanSubtitles()" style="display:none;background:#d5ad45;color:#111;font-weight:bold;width:100%;padding:12px">CC - CARI SUBTITLE FILM</button>
+<select id="subtitleSelect" style="display:none;width:100%;padding:10px;background:#222;color:white">
+<option value="">Pilih subtitle</option>
+</select>
+<button id="vlcButton" onclick="playWithVLC()" style="display:none;background:#d5ad45;color:#111;font-weight:bold;width:100%;padding:14px">▶ PUTAR DENGAN VLC</button>
+<div id="playing">Belum ada channel dipilih.</div>
+
+
+<button onclick="changeFormat('m3u8')">FORMAT HLS</button>
+<button onclick="changeFormat('ts')">FORMAT TS</button>
+
+<nav>
+<button onclick="loadData('get_live_streams')">LIVE TV</button>
+<button onclick="loadData('get_vod_streams')">MOVIES</button>
+<button onclick="loadData('get_series')">SERIES</button>
+</nav>
+<div id="tvContent">
+ <div id="categoryBar" style="display:flex;gap:8px;overflow-x:auto;padding:10px 0"></div>
+ <div id="channelArea">
+  <input id="search" placeholder="Cari channel..." oninput="filterList()">
+  <div id="list"></div>
+ </div>
+</div>
+</main>
+<script>
+let account=null;
+let items=[];
+let currentStream=null;
+let currentMovieUrl=null;
+let currentFormat='m3u8';
+let hls=null;
+
+function updateAudioTracks(){
+ const select=document.getElementById('audioSelect');
+ if(!select)return;
+
+ select.innerHTML='<option value="-1">Audio otomatis</option>';
+
+ if(!hls || !hls.audioTracks || !hls.audioTracks.length){
+  select.style.display='none';
+  return;
+ }
+
+ hls.audioTracks.forEach((track,index)=>{
+  const option=document.createElement('option');
+  option.value=index;
+  option.textContent=track.name || track.lang || ('Audio '+(index+1));
+  select.appendChild(option);
+ });
+
+ select.style.display='block';
+ select.value=String(hls.audioTrack);
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const audioSelect=document.getElementById('audioSelect');
+ if(audioSelect){
+  audioSelect.addEventListener('change',function(){
+   if(hls) hls.audioTrack=Number(this.value);
+  });
+ }
+});
+
+
+function message(t){
+ document.getElementById('status').textContent=t;
+}
+
+async function login(){
+ account={
+ host:document.getElementById('host').value.trim(),
+ username:document.getElementById('username').value.trim(),
+ password:document.getElementById('password').value
+ };
+ message('Memeriksa akun...');
+ try{
+ const r=await fetch('/api/login?'+new URLSearchParams(account));
+ const d=await r.json();
+ if(!r.ok)throw Error(d.error||'Login gagal');
+ localStorage.setItem('cpi_iptv_account',JSON.stringify(account));
+ message('Login berhasil! Selamat datang '+(d.user_info.username||'pengguna'));
+ await loadLiveCategories();
+ }catch(e){
+ account=null;
+ message('Login gagal: '+e.message);
+ }
+}
+
+
+let liveCategories = [];
+let vodCategories = [];
+let seriesCategories = [];
+let selectedCategory = "all";
+let currentAction = "get_live_streams";
+
+async function loadCategories(action){
+ if(!account) return;
+
+ const bar = document.getElementById('categoryBar');
+ bar.innerHTML = '<span>Memuat kategori...</span>';
+
+ const categoryAction = {
+  get_live_streams: 'get_live_categories',
+  get_vod_streams: 'get_vod_categories',
+  get_series: 'get_series_categories'
+ };
+
+ try{
+  const r = await fetch('/api/xtream',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({...account,action:categoryAction[action]})
+  });
+
+  const d = await r.json();
+  if(!r.ok || !d.success) throw Error(d.error || 'Kategori gagal dimuat');
+
+  const categories = Array.isArray(d.data) ? d.data : [];
+
+  if(action==='get_live_streams') liveCategories=categories;
+  if(action==='get_vod_streams') vodCategories=categories;
+  if(action==='get_series') seriesCategories=categories;
+
+  selectedCategory='all';
+  renderCategoryButtons();
+ }catch(e){
+  bar.textContent='Kategori gagal dimuat: '+e.message;
+ }
+}
+
+async function loadLiveCategories(){
+ await loadCategories('get_live_streams');
+}
+
+function renderCategoryButtons(){
+ const bar=document.getElementById('categoryBar');
+ bar.innerHTML='';
+
+ const up=document.createElement('button');
+ up.className='category-scroll-button';
+ up.textContent='▲ KATEGORI ATAS';
+ up.onclick=()=>{
+  bar.scrollBy({top:-220,behavior:'smooth'});
+ };
+ bar.appendChild(up);
+
+ const source = currentAction==='get_vod_streams'
+  ? vodCategories
+  : currentAction==='get_series'
+   ? seriesCategories
+   : liveCategories;
+
+ const categories=[
+  {category_id:'all',category_name:'SEMUA'},
+  ...source
+ ];
+
+ categories.forEach(cat=>{
+  const b=document.createElement('button');
+  b.tabIndex=0;
+  b.className='category-button';
+  b.textContent=cat.category_name||'Tanpa nama';
+  b.style.whiteSpace='nowrap';
+  b.style.background=String(cat.category_id)===String(selectedCategory)?'#d5ad45':'#333';
+  b.style.color=String(cat.category_id)===String(selectedCategory)?'#111':'#fff';
+
+  b.onclick=()=>{
+   selectedCategory=String(cat.category_id);
+   renderCategoryButtons();
+   render(items,currentAction);
+  };
+
+  bar.appendChild(b);
+ });
+
+ const down=document.createElement('button');
+ down.className='category-scroll-button';
+ down.textContent='▼ KATEGORI BAWAH';
+ down.onclick=()=>{
+  bar.scrollBy({top:220,behavior:'smooth'});
+ };
+ bar.appendChild(down);
+}
+
+async function loadData(action){
+ if(!account){message('Login dahulu.');return;}
+
+ currentAction=action;
+ selectedCategory='all';
+
+ if(action==='get_live_streams' || action==='get_vod_streams' || action==='get_series'){
+  await loadCategories(action);
+ }
+
+ message('Mengambil daftar konten...');
+ document.getElementById('list').innerHTML='';
+
+ try{
+  const r=await fetch('/api/xtream',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({...account,action})
+  });
+
+  const d=await r.json();
+  if(!r.ok || !d.success) throw Error(d.error || 'Gagal mengambil data');
+
+  items=Array.isArray(d.data)?d.data:[];
+  render(items,action);
+  message('Ditemukan '+items.length+' konten.');
+ }catch(e){
+  message('Gagal: '+e.message);
+ }
+}
+
+function render(data,action){
+ const list=document.getElementById('list');
+ list.innerHTML='';
+
+ let filteredData = data;
+
+ if(selectedCategory!=='all'){
+  filteredData=data.filter(item=>
+   String(item.category_id)===String(selectedCategory)
+  );
+ }
+
+ if(action==='get_vod_streams' || action==='get_series'){
+  filteredData.sort((a,b)=>
+   String(a.name||'').localeCompare(String(b.name||''),'id',{sensitivity:'base'})
+  );
+ }
+
+ filteredData.slice(0,500).forEach(item=>{
+  const el=document.createElement('div');
+  el.className='card';
+  el.tabIndex=0;
+  el.setAttribute('role','button');
+  el.textContent='▶  '+(item.name||'Tanpa nama');
+
+  if(action==='get_live_streams'){
+   el.onclick=()=>playChannel(item,'live');
+  }else if(action==='get_vod_streams'){
+   el.onclick=()=>playChannel(item,'movie');
+  }else if(action==='get_series'){
+   el.onclick=()=>message('Serial dipilih: '+(item.name||'Tanpa nama')+'. Fitur episode akan disiapkan berikutnya.');
+  }
+
+  list.appendChild(el);
+ });
+
+ if(filteredData.length===0){
+  list.innerHTML='<p style="padding:12px">Belum ada konten dalam kategori ini.</p>';
+ }
+}
+
+function filterList(){
+ const q=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('.card').forEach(el=>{
+ el.hidden=!el.textContent.toLowerCase().includes(q);
+ });
+}
+
+
+function playChannel(item,type='live'){
+ if(!account)return;
+
+ const id=item.stream_id;
+ if(!id){
+  message('ID konten tidak ditemukan.');
+  return;
+ }
+
+ currentStream=item;
+ currentStream.mediaType=type;
+ playCurrent();
+}
+
+
+function playWithVLC(){
+ if(!currentMovieUrl){
+  message('Pilih film terlebih dahulu.');
+  return;
+ }
+ try{
+  const u=new URL(currentMovieUrl);
+  const intent='intent://'+u.host+u.pathname+u.search+
+   '#Intent;scheme='+u.protocol.replace(':','')+
+   ';package=org.videolan.vlc;type=video/*;end';
+  window.location.href=intent;
+ }catch(e){
+  message('Gagal membuka VLC: '+e.message);
+ }
+}
+
+function playCurrent(){
+ if(!currentStream||!account)return;
+
+ const id=encodeURIComponent(currentStream.stream_id);
+ const u=encodeURIComponent(account.username);
+ const p=encodeURIComponent(account.password);
+ const type=currentStream.mediaType||'live';
+
+ let ext=currentFormat;
+ let url='';
+
+ if(type==='movie'){
+  ext=currentStream.container_extension||'mp4';
+  message('Format film: '+ext+' | ID tersedia: '+Boolean(currentStream.stream_id));
+  url=account.host.replace(/\/+$/,'')+'/movie/'+u+'/'+p+'/'+id+'.'+ext;
+ }else{
+  url=account.host.replace(/\/+$/,'')+'/live/'+u+'/'+p+'/'+id+'.'+ext;
+ }
+
+ currentMovieUrl=type==='movie'?url:null;
+ const vlcButton=document.getElementById('vlcButton');
+ if(vlcButton)vlcButton.style.display=type==='movie'?'block':'none';
+ const subtitleButton=document.getElementById('subtitleScan');
+ if(subtitleButton)subtitleButton.style.display=type==='movie'?'block':'none';
+
+ const subtitleSelect=document.getElementById('subtitleSelect');
+ if(subtitleSelect){
+  subtitleSelect.style.display='none';
+  subtitleSelect.innerHTML='<option value="">Pilih subtitle</option>';
+  subtitleSelect.disabled=false;
+ }
+
+
+ const video=document.getElementById('player');
+ document.getElementById('playing').textContent=
+ 'Memutar: '+currentStream.name+' ('+ext+')';
+
+ if(hls){hls.destroy();hls=null;}
+ video.pause();
+ video.removeAttribute('src');
+ video.load();
+
+
+ if(ext==='m3u8' && window.Hls && Hls.isSupported()){
+  hls=new Hls({
+   enableWorker:true,
+   enableSoftwareAES:true
+  });
+
+  hls.on(Hls.Events.AUDIO_TRACKS_UPDATED,()=>{
+   updateAudioTracks();
+  });
+
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>{
+   updateAudioTracks();
+   video.play().catch(()=>message('Tekan tombol Play pada video.'));
+  });
+
+  hls.loadSource(url);
+  hls.attachMedia(video);
+  hls.on(Hls.Events.ERROR,(event,data)=>{
+   if(data.fatal)message('Stream gagal diputar. Periksa format atau akses akun.');
+  });
+ }else{
+  video.src=url;
+  video.play().catch(()=>{
+   message('Tekan Play pada video atau periksa format stream.');
+  });
+ }
+}
+
+
+
+
+async function scanAudio(){
+ if(!account || !currentStream || currentStream.mediaType!=='movie'){
+  message('Pilih film terlebih dahulu.');
+  return;
+ }
+
+ const button=document.getElementById('audioScan');
+ button.disabled=true;
+ button.textContent='MEMERIKSA AUDIO...';
+
+ try{
+  const r=await fetch('/api/audio-info',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    host:account.host,
+    username:account.username,
+    password:account.password,
+    stream_id:currentStream.stream_id,
+    extension:currentStream.container_extension||'mkv'
+   })
+  });
+
+  const d=await r.json();
+  if(!r.ok || !d.success) throw Error(d.error||'Gagal membaca audio');
+
+  const select=document.getElementById('audioSelect');
+  select.innerHTML='<option value="-1">Informasi Audio Film</option>';
+
+  d.tracks.forEach((track,index)=>{
+   const option=document.createElement('option');
+   option.value=index;
+   option.textContent=track.language+' - '+track.title+' ('+track.codec+', '+track.channels+' channel)';
+   select.appendChild(option);
+  });
+
+  select.style.display=d.tracks.length?'block':'none';
+
+  if(d.tracks.length){
+   const info=d.tracks[0];
+   message('Audio: '+d.tracks.map(t=>t.codec+' ('+t.channels+' channel)').join(', ')+
+    ' | Video: '+info.videoCodec+
+    ' | Kontainer: '+info.container);
+  }else{
+   message('Tidak ditemukan track audio.');
+  }
+ }catch(e){
+  message('Pemeriksaan audio gagal: '+e.message);
+ }finally{
+  button.disabled=false;
+  button.textContent='SCAN AUDIO FILM';
+ }
+}
+
+async function scanSubtitles(){
+ if(!account || !currentStream || currentStream.mediaType!=='movie'){
+  message('Pilih film terlebih dahulu.');
+  return;
+ }
+
+ const button=document.getElementById('subtitleScan');
+ const select=document.getElementById('subtitleSelect');
+ button.disabled=true;
+ button.textContent='MEMERIKSA SUBTITLE...';
+ select.innerHTML='<option value="">Memeriksa...</option>';
+ select.style.display='block';
+
+ try{
+  const r=await fetch('/api/subtitles',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    host:account.host,
+    username:account.username,
+    password:account.password,
+    stream_id:currentStream.stream_id,
+    extension:currentStream.container_extension||'mkv'
+   })
+  });
+  const d=await r.json();
+  if(!r.ok || !d.success) throw Error(d.error||'Gagal membaca subtitle');
+
+  select.innerHTML='<option value="">Pilih subtitle</option>';
+
+  d.tracks.forEach(track=>{
+   const option=document.createElement('option');
+   option.value=track.index;
+   option.textContent=track.language+' - '+track.title+' ('+track.codec+')';
+   select.appendChild(option);
+  });
+
+  message(d.tracks.length
+   ? 'Ditemukan '+d.tracks.length+' track subtitle. Tahap konversi berikutnya.'
+   : 'Film tidak memiliki track subtitle yang terbaca.');
+ }catch(e){
+  select.innerHTML='<option value="">Subtitle tidak tersedia</option>';
+  message('Pemeriksaan subtitle gagal: '+e.message);
+ }finally{
+  button.disabled=false;
+  button.textContent='CC - CARI SUBTITLE FILM';
+ }
+}
+
+
+async function activateSubtitle(){
+ const select=document.getElementById('subtitleSelect');
+ const video=document.getElementById('player');
+
+ if(!select.value){
+  message('Pilih bahasa subtitle terlebih dahulu.');
+  return;
+ }
+
+ if(!account || !currentStream || currentStream.mediaType!=='movie'){
+  message('Pilih film terlebih dahulu.');
+  return;
+ }
+
+ select.disabled=true;
+ message('Mengonversi subtitle ke WebVTT...');
+
+ try{
+  const r=await fetch('/api/subtitle-convert',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    host:account.host,
+    username:account.username,
+    password:account.password,
+    stream_id:currentStream.stream_id,
+    extension:currentStream.container_extension||'mkv',
+    track_index:Number(select.value)
+   })
+  });
+
+  const d=await r.json();
+  if(!r.ok || !d.success) throw Error(d.error||'Konversi gagal');
+  if(!d.url) throw Error('Alamat subtitle tidak tersedia');
+
+  video.querySelectorAll('track[data-cpi-subtitle]').forEach(t=>t.remove());
+
+  const track=document.createElement('track');
+  track.kind='subtitles';
+  track.label=select.options[select.selectedIndex].text;
+  track.srclang='id';
+  track.dataset.cpiSubtitle='1';
+
+  track.addEventListener('load',()=>{
+   track.track.mode='showing';
+   for(let i=0;i<video.textTracks.length;i++){
+    video.textTracks[i].mode='disabled';
+   }
+   track.track.mode='showing';
+   message('Subtitle berhasil diaktifkan: '+track.label);
+  },{once:true});
+
+  track.addEventListener('error',()=>{
+   message('Browser gagal membaca file WebVTT. Periksa alamat subtitle.');
+  },{once:true});
+
+  track.src=new URL(d.url,window.location.href).href;
+  video.appendChild(track);
+  track.track.mode='showing';
+
+  message('Memuat subtitle...');
+
+ }catch(e){
+  message('Gagal mengaktifkan subtitle: '+e.message);
+ }finally{
+  select.disabled=false;
+ }
+}
+
+document.getElementById('subtitleSelect').addEventListener('change',activateSubtitle);
+
+function changeFormat(format){
+ currentFormat=format;
+ if(currentStream)playCurrent();
+ else message('Pilih channel terlebih dahulu.');
+}
+</script>
+</body>
+</html>
