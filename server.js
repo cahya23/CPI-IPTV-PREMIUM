@@ -515,6 +515,42 @@ if (req.method === 'GET' && url.pathname.startsWith('/subtitle-output/')) {
     });
   }
 
+  // Proxy stream: GET /stream/<scheme>/<host>/<path...>
+  // Dipakai index.html (streamUrl) supaya pemutaran lewat server ini, bukan langsung dari browser.
+  if (req.method === 'GET' && url.pathname.startsWith('/stream/')) {
+    const parts = url.pathname.slice('/stream/'.length).split('/');
+    const scheme = parts.shift();
+    const host = parts.shift();
+    const rest = parts.join('/');
+    if (!['http', 'https'].includes(scheme) || !host || !rest) {
+      res.writeHead(400);
+      return res.end('Alamat stream tidak valid');
+    }
+    const target = scheme + '://' + host + '/' + rest + url.search;
+    try {
+      const headers = {};
+      if (req.headers.range) headers.Range = req.headers.range;
+      const upstream = await fetch(target, { headers });
+      const out = { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' };
+      const ct = upstream.headers.get('content-type');
+      if (ct) out['Content-Type'] = ct;
+      const cl = upstream.headers.get('content-length');
+      if (cl) out['Content-Length'] = cl;
+      const cr = upstream.headers.get('content-range');
+      if (cr) out['Content-Range'] = cr;
+      const ar = upstream.headers.get('accept-ranges');
+      if (ar) out['Accept-Ranges'] = ar;
+      res.writeHead(upstream.status, out);
+      if (upstream.body) {
+        for await (const chunk of upstream.body) res.write(chunk);
+      }
+      return res.end();
+    } catch (e) {
+      res.writeHead(502, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ error: 'Stream tidak bisa dijangkau: ' + e.message }));
+    }
+  }
+
   const file = path.join(__dirname, 'public', 'index.html');
   fs.readFile(file, (err, content) => {
     if (err) {
