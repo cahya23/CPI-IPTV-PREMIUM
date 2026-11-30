@@ -4,118 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CPI IPTV PREMIUM</title>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js">
-
-// NAVIGASI REMOTE ANDROID TV
-document.addEventListener('keydown',function(e){
- const el=document.activeElement;
- if(!el || !el.classList.contains('card')) return;
-
- const cards=[...document.querySelectorAll('#list .card:not([hidden])')];
- const index=cards.indexOf(el);
- if(index<0) return;
-
- if(e.key==='ArrowLeft'){
-  const categories=document.querySelectorAll('#categoryBar .category-button');
-  if(categories.length){
-   e.preventDefault();
-   const selected=[...categories].find(b=>b.style.background==='rgb(213, 173, 69)');
-   const target=selected||categories[0];
-   target.focus();
-   target.scrollIntoView({block:'nearest'});
-  }
-  return;
- }
-
- const columns=Math.max(1,
-  getComputedStyle(document.getElementById('list'))
-  .gridTemplateColumns.split(' ').length
- );
-
- let target=-1;
- switch(e.key){
-  case 'ArrowRight': target=index+1; break;
-  case 'ArrowLeft': target=index-1; break;
-  case 'ArrowDown': target=index+columns; break;
-  case 'ArrowUp': target=index-columns; break;
-  case 'Enter':
-  case ' ':
-   e.preventDefault();
-   el.click();
-   return;
-  default: return;
- }
-
- if(target>=0 && target<cards.length){
-  e.preventDefault();
-  cards[target].focus();
-  cards[target].scrollIntoView({block:'nearest',inline:'nearest'});
- }
-});
-
-
-
-// NAVIGASI SIDEBAR KATEGORI ANDROID TV
-document.addEventListener('keydown',function(e){
- const el=document.activeElement;
- if(!el || !el.classList.contains('category-button')) return;
-
- const buttons=[...document.querySelectorAll('#categoryBar .category-button')];
- const index=buttons.indexOf(el);
- if(index<0) return;
-
- if(e.key==='ArrowDown' || e.key==='ArrowUp'){
-  const target=e.key==='ArrowDown'?index+1:index-1;
-  if(target>=0 && target<buttons.length){
-   e.preventDefault();
-   buttons[target].focus();
-   buttons[target].scrollIntoView({block:'nearest'});
-  }
- }else if(e.key==='ArrowRight'){
-  const first=document.querySelector('#list .card:not([hidden])');
-  if(first){
-   e.preventDefault();
-   first.focus();
-   first.scrollIntoView({block:'nearest'});
-  }
- }
-});
-
-// PULIHKAN AKUN IPTV SETELAH REFRESH
-window.addEventListener('load',function(){
- try{
-  const saved=localStorage.getItem('cpi_iptv_account');
-  if(!saved)return;
-  const data=JSON.parse(saved);
-  if(!data.host || !data.username || !data.password)return;
-  document.getElementById('host').value=data.host;
-  document.getElementById('username').value=data.username;
-  document.getElementById('password').value=data.password;
-  login();
- }catch(e){
-  message('Akun tersimpan tidak dapat dibaca.');
- }
-});
-
-
-
-// NAVIGASI TOMBOL PANAH KATEGORI
-document.addEventListener('keydown',function(e){
- const el=document.activeElement;
- if(!el || !el.classList.contains('category-scroll-button')) return;
-
- const buttons=[...document.querySelectorAll('#categoryBar .category-button')];
- if(e.key==='ArrowDown'){
-  e.preventDefault();
-  document.querySelector('#categoryBar .category-button')?.focus();
- }else if(e.key==='ArrowUp'){
-  e.preventDefault();
-  const last=buttons[buttons.length-1];
-  if(last)last.focus();
- }
-});
-
-</script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080b13;color:white;font-family:Arial}
@@ -166,75 +55,25 @@ button:focus,select:focus,input:focus{
 #categoryBar{
  scroll-behavior:smooth;
 }
-
-@media (min-width:800px){
- #tvContent{
-  display:grid;
-  grid-template-columns:220px minmax(0,1fr);
-  gap:18px;
-  align-items:start;
- }
- #categoryBar{
-  display:flex;
-  flex-direction:column;
-  overflow-y:auto;
-  overflow-x:hidden;
-  height:70vh;
-  max-height:70vh;
-  align-items:stretch;
- }
- #categoryBar .category-scroll-button{
-  flex-shrink:0;
-  position:sticky;
-  z-index:5;
- }
- #categoryBar .category-scroll-button:first-child{
-  top:0;
- }
- #categoryBar .category-scroll-button:last-child{
-  bottom:0;
- }
- #categoryBar .category-button{
-  width:100%;
-  min-height:48px;
-  text-align:left;
-  margin:2px 0;
- }
- #channelArea{min-width:0}
-}
-
-.category-scroll-button{
- width:100%;
- min-height:46px;
- background:#d5ad45;
- color:#111;
- font-weight:bold;
- font-size:16px;
- border:2px solid #e8bd55;
- border-radius:8px;
- cursor:pointer;
-}
-.category-scroll-button:focus{
- outline:3px solid white;
- outline-offset:2px;
- background:#fff;
- color:#111;
-}
 </style>
 </head>
 <body>
 <header>
-<h1>CPI IPTV PREMIUM</h1>
-<p>YOUR ENTERTAINMENT WORLD</p>
+<img src="/cpi-logo.png" alt="CPI IPTV PREMIUM" style="width:280px;max-width:90%;height:auto;display:block;margin:15px auto;">
+<h1 style="text-align:center;">CPI IPTV PREMIUM</h1>
+<p style="text-align:center;">YOUR ENTERTAINMENT WORLD</p>
 </header>
 <main>
+<div id="loginPage">
 <h2>LOGIN IPTV</h2>
 <input id="host" placeholder="Server URL">
 <input id="username" placeholder="Username">
 <input id="password" type="password" placeholder="Password">
 <button id="loginBtn" onclick="login()">CONNECT IPTV</button>
 <div id="status">Silakan login akun IPTV.</div>
-
+</div>
+<div id="playerPage" style="display:none;">
+<button onclick="logout()" style="background:#c62828;color:white;padding:12px;width:100%;margin-bottom:12px;">LOGOUT</button>
 <h2>PEMUTAR LIVE TV</h2>
 <video id="player" controls playsinline></video>
 <button id="audioScan" onclick="scanAudio()" style="background:#d5ad45;color:#111;font-weight:bold;width:100%;padding:12px;margin-top:8px">SCAN AUDIO FILM</button>
@@ -263,6 +102,7 @@ button:focus,select:focus,input:focus{
   <input id="search" placeholder="Cari channel..." oninput="filterList()">
   <div id="list"></div>
  </div>
+</div>
 </div>
 </main>
 <script>
@@ -308,7 +148,22 @@ document.addEventListener('DOMContentLoaded',()=>{
 function message(t){
  document.getElementById('status').textContent=t;
 }
-
+function logout(){
+ localStorage.removeItem('cpi_iptv_account');
+ account=null;
+ document.getElementById('loginPage').style.display='block';
+ document.getElementById('playerPage').style.display='none';
+ document.getElementById('host').value='';
+ document.getElementById('username').value='';
+ document.getElementById('password').value='';
+ document.getElementById('status').textContent='Silakan login akun IPTV.';
+ const player=document.getElementById('player');
+ if(player){
+  player.pause();
+  player.removeAttribute('src');
+  player.load();
+ }
+}
 async function login(){
  account={
  host:document.getElementById('host').value.trim(),
@@ -323,6 +178,8 @@ async function login(){
  localStorage.setItem('cpi_iptv_account',JSON.stringify(account));
  message('Login berhasil! Selamat datang '+(d.user_info.username||'pengguna'));
  await loadLiveCategories();
+document.getElementById('loginPage').style.display='none';
+document.getElementById('playerPage').style.display='block';
  }catch(e){
  account=null;
  message('Login gagal: '+e.message);
@@ -537,23 +394,13 @@ function playWithVLC(){
 }
 
 function streamUrl(host,kind,u,p,id,ext){
- try{
-  const h=new URL(host);
-  const scheme=h.protocol.replace(':','');
-  return '/stream/'+scheme+'/'+h.host+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
- }catch(e){
-  try{
-   const h=new URL('http://'+String(host).replace(/^\/+/, ''));
-   const scheme=h.protocol.replace(':','');
-   return '/stream/'+scheme+'/'+h.host+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
-  }catch(e2){
-   return host.replace(/\/+$/,'')+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
-  }
- }
+ const h=new URL(host);
+ const scheme=h.protocol.replace(':','');
+ return window.location.origin+'/stream/'+scheme+'/'+h.host+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
 }
 
-
 function playCurrent(){
+
  if(!currentStream||!account)return;
 
  const id=encodeURIComponent(currentStream.stream_id);
@@ -567,14 +414,12 @@ function playCurrent(){
  if(type==='movie'){
   ext=currentStream.container_extension||'mp4';
   message('Format film: '+ext+' | ID tersedia: '+Boolean(currentStream.stream_id));
+  url=streamUrl(account.host,'movie',u,p,id,ext);
+ }else{
+  url=streamUrl(account.host,'live',u,p,id,ext);
  }
- const kind=type==='movie'?'movie':'live';
- const hostNorm=account.host.trim().replace(/\/+$/,'');
- const hostUrl=/^https?:\/\//i.test(hostNorm)?hostNorm:'http://'+hostNorm;
- const direct=hostUrl+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
- url=streamUrl(hostUrl,kind,u,p,id,ext);
 
- currentMovieUrl=type==='movie'?direct:null;
+ currentMovieUrl=type==='movie'?url:null;
  const vlcButton=document.getElementById('vlcButton');
  if(vlcButton)vlcButton.style.display=type==='movie'?'block':'none';
  const subtitleButton=document.getElementById('subtitleScan');
@@ -810,5 +655,60 @@ function changeFormat(format){
  else message('Pilih channel terlebih dahulu.');
 }
 </script>
+
+<script>
+// Navigasi remote Android TV
+document.addEventListener('keydown', function(e) {
+ const el = document.activeElement;
+ if (!el) return;
+
+ if (el.classList.contains('card')) {
+  const cards = [...document.querySelectorAll('#list .card:not([hidden])')];
+  const i = cards.indexOf(el);
+  if (i < 0) return;
+  const cols = Math.max(1, getComputedStyle(document.getElementById('list')).gridTemplateColumns.split(' ').length);
+  let target = -1;
+  if (e.key === 'ArrowRight') target = i + 1;
+  else if (e.key === 'ArrowLeft') target = i - 1;
+  else if (e.key === 'ArrowDown') target = i + cols;
+  else if (e.key === 'ArrowUp') target = i - cols;
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); return; }
+  else return;
+  if (target >= 0 && target < cards.length) {
+   e.preventDefault();
+   cards[target].focus();
+   cards[target].scrollIntoView({block:'nearest', inline:'nearest'});
+  }
+ }
+
+ if (el.classList.contains('category-button')) {
+  const buttons = [...document.querySelectorAll('#categoryBar .category-button')];
+  const i = buttons.indexOf(el);
+  const target = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1;
+  if (target >= 0 && target < buttons.length) {
+   e.preventDefault();
+   buttons[target].focus();
+   buttons[target].scrollIntoView({block:'nearest', inline:'center'});
+  }
+ }
+});
+
+// Pulihkan akun setelah halaman dimuat
+window.addEventListener('load', function() {
+ try {
+  const saved = localStorage.getItem('cpi_iptv_account');
+  if (!saved) return;
+  const data = JSON.parse(saved);
+  if (!data.host || !data.username || !data.password) return;
+  document.getElementById('host').value = data.host;
+  document.getElementById('username').value = data.username;
+  document.getElementById('password').value = data.password;
+  login();
+ } catch(e) {
+  console.error('Pemulihan akun gagal:', e);
+ }
+});
+</script>
+
 </body>
 </html>
