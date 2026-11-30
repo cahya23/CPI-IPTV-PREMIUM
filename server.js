@@ -514,15 +514,14 @@ if (req.method === 'GET' && url.pathname.startsWith('/subtitle-output/')) {
       res.end(content);
     });
   }
-
   // Proxy stream: GET /stream/<scheme>/<host>/<path...>
-  // Dipakai index.html (streamUrl) supaya pemutaran lewat server ini, bukan langsung dari browser.
+  // Pemutaran lewat server ini (https) supaya tidak kena blokir mixed-content di browser.
   if (req.method === 'GET' && url.pathname.startsWith('/stream/')) {
     const parts = url.pathname.slice('/stream/'.length).split('/');
     const scheme = parts.shift();
     const host = parts.shift();
     const rest = parts.join('/');
-    if (!['http', 'https'].includes(scheme) || !host || !rest) {
+    if (!['http', 'https'].includes(scheme) || !host) {
       res.writeHead(400);
       return res.end('Alamat stream tidak valid');
     }
@@ -551,6 +550,25 @@ if (req.method === 'GET' && url.pathname.startsWith('/subtitle-output/')) {
     }
   }
 
+  if (req.method === 'GET' && url.pathname === '/cpi-logo.png') {
+    const logoFile = path.join(__dirname, 'public', 'cpi-logo.png');
+
+    fs.readFile(logoFile, (err, data) => {
+      if (err) {
+        res.writeHead(404);
+        return res.end('Logo tidak ditemukan');
+      }
+
+      res.writeHead(200, {
+        'Content-Type': 'image/png',
+        'Cache-Control': 'no-store'
+      });
+
+      res.end(data);
+    });
+
+    return;
+  }
   const file = path.join(__dirname, 'public', 'index.html');
   fs.readFile(file, (err, content) => {
     if (err) {
