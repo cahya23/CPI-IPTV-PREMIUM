@@ -533,12 +533,28 @@ if (req.method === 'GET' && url.pathname.startsWith('/subtitle-output/')) {
       const out = { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' };
       const ct = upstream.headers.get('content-type');
       if (ct) out['Content-Type'] = ct;
-      const cl = upstream.headers.get('content-length');
-      if (cl) out['Content-Length'] = cl;
       const cr = upstream.headers.get('content-range');
       if (cr) out['Content-Range'] = cr;
       const ar = upstream.headers.get('accept-ranges');
       if (ar) out['Accept-Ranges'] = ar;
+      const isPlaylist = (ct && /mpegurl/i.test(ct)) || /\.m3u8(\?|$)/i.test(target);
+      if (isPlaylist) {
+        // Playlist m3u8 dari Xtream berisi URL segmen absolut http://...
+        // Browser memblokirnya sebagai mixed-content di halaman https,
+        // jadi tulis ulang semua URL absolut lewat proxy /stream/ ini.
+        const text = await upstream.text();
+        const rewritten = text.replace(/https?:\/\/[^\s"'<>]+/g, (u) => {
+          try {
+            const p = new URL(u);
+            return '/stream/' + p.protocol.replace(':', '') + '/' + p.host + p.pathname + p.search;
+          } catch (e) { return u; }
+        });
+        out['Content-Length'] = Buffer.byteLength(rewritten);
+        res.writeHead(upstream.status, out);
+        return res.end(rewritten);
+      }
+      const cl = upstream.headers.get('content-length');
+      if (cl) out['Content-Length'] = cl;
       res.writeHead(upstream.status, out);
       if (upstream.body) {
         for await (const chunk of upstream.body) res.write(chunk);
