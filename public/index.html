@@ -305,9 +305,10 @@ async function loadData(action){
   const d=await r.json();
   if(!r.ok || !d.success) throw Error(d.error || 'Gagal mengambil data');
 
+  console.log('CPI DEBUG:',action,'Jumlah:',Array.isArray(d.data)?d.data.length:'BUKAN ARRAY','Contoh:',d.data?.[0]);
   items=Array.isArray(d.data)?d.data:[];
   render(items,action);
-  message('Ditemukan '+items.length+' konten.');
+  message('Ditemukan '+items.length+' konten. Contoh: '+(items[0]?JSON.stringify(items[0]).slice(0,120):'tidak ada'));
  }catch(e){
   message('Gagal: '+e.message);
  }
