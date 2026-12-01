@@ -96,6 +96,7 @@ button:focus,select:focus,input:focus{
 <button onclick="loadData('get_vod_streams')">MOVIES</button>
 <button onclick="loadData('get_series')">SERIES</button>
 </nav>
+<div id="statusPlayer" style="padding:8px;color:#d5ad45"></div>
 <div id="tvContent">
  <div id="categoryBar" style="display:flex;gap:8px;overflow-x:auto;padding:10px 0"></div>
  <div id="channelArea">
@@ -147,6 +148,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 function message(t){
  document.getElementById('status').textContent=t;
+ const sp=document.getElementById('statusPlayer');
+ if(sp) sp.textContent=t;
 }
 function logout(){
  localStorage.removeItem('cpi_iptv_account');
