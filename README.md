@@ -26,35 +26,51 @@ Instalasi Termux
 
 Perbarui paket:
 
+```bash
 pkg update && pkg upgrade -y
+```
 
 Instal kebutuhan:
 
+```bash
 pkg install git nodejs -y
+```
 
 Izinkan akses penyimpanan:
 
+```bash
 termux-setup-storage
+```
 
 Download proyek:
 
+```bash
 git clone https://github.com/cahya23/CPI-IPTV-PREMIUM.git
+```
 
 Masuk folder:
 
+```bash
 cd CPI-IPTV-PREMIUM
+```
 
 Instal dependensi:
 
+```bash
 npm install
+```
 
 Menjalankan aplikasi
 
+```bash
 npm start
+```
 
 Buka browser Android:
 
+```bash
 http://127.0.0.1:3000
+```
 
 Konfigurasi
 
