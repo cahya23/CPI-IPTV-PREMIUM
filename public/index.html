@@ -55,20 +55,6 @@ button:focus,select:focus,input:focus{
 #categoryBar{
  scroll-behavior:smooth;
 }
-/* CUSTOM CONTROL BAR (CC + volume di dalam pemutar) */
-.player-wrap{position:relative;width:100%;background:#000;border-radius:10px;overflow:hidden}
-.player-wrap video{width:100%;max-height:280px;display:block;border-radius:0}
-.cc-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:8px 10px;background:linear-gradient(transparent,rgba(0,0,0,.88));transition:opacity .3s;z-index:4}
-.player-wrap.cc-hide .cc-bar{opacity:0;pointer-events:none}
-.cc-bar button{background:rgba(0,0,0,.45);border:1px solid #d5ad45;color:#fff;min-width:38px;height:36px;padding:6px 8px;border-radius:8px;font-size:15px;margin:0;cursor:pointer}
-.cc-bar button.cc-on{background:#d5ad45;color:#111;font-weight:bold}
-.cc-bar input[type=range]{accent-color:#d5ad45;padding:0;margin:0;background:transparent;border:none;width:auto}
-#ccSeek{flex:1;min-width:40px}
-#ccVol{width:64px}
-.cc-time{font-size:13px;white-space:nowrap;color:#fff}
-.cc-menu{position:absolute;right:8px;bottom:56px;background:#172235;border:1px solid #d5ad45;border-radius:8px;padding:6px;display:none;min-width:180px;z-index:5}
-.cc-menu button{display:block;width:100%;text-align:left;background:transparent;border:none;color:#fff;padding:9px 10px;margin:0;font-size:15px}
-.cc-menu button.cc-active{color:#e8bd55;font-weight:bold}
 </style>
 </head>
 <body>
@@ -89,19 +75,7 @@ button:focus,select:focus,input:focus{
 <div id="playerPage" style="display:none;">
 <button onclick="logout()" style="background:#c62828;color:white;padding:12px;width:100%;margin-bottom:12px;">LOGOUT</button>
 <h2>PEMUTAR LIVE TV</h2>
-<div class="player-wrap" id="playerWrap">
-<video id="player" playsinline preload="metadata"></video>
-<div class="cc-menu" id="ccMenu"></div>
-<div class="cc-bar" id="ccBar">
-<button id="ccPlayBtn" type="button" aria-label="Putar atau jeda">&#9654;</button>
-<input id="ccSeek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Geser waktu">
-<span class="cc-time" id="ccTime">0:00 / 0:00</span>
-<button id="ccMuteBtn" type="button" aria-label="Suara">&#128266;</button>
-<input id="ccVol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
-<button id="ccBtn" type="button" aria-label="Subtitle">CC</button>
-<button id="ccFsBtn" type="button" aria-label="Layar penuh">&#9974;</button>
-</div>
-</div>
+<video id="player" controls playsinline></video>
 <button id="audioScan" onclick="scanAudio()" style="background:#d5ad45;color:#111;font-weight:bold;width:100%;padding:12px;margin-top:8px">SCAN AUDIO FILM</button>
 <select id="audioSelect" style="display:none;width:100%;padding:10px;background:#222;color:white;margin-top:8px">
 <option value="-1">Pilih Audio</option>
@@ -738,115 +712,6 @@ window.addEventListener('load', function() {
   console.error('Pemulihan akun gagal:', e);
  }
 });
-</script>
-<script>
-// CUSTOM CONTROL BAR: play/jeda, geser waktu, volume, CC, fullscreen.
-// Disambung ke fungsi subtitle yang sudah ada (scanSubtitles/activateSubtitle).
-(function(){
- var video=document.getElementById('player');
- var wrap=document.getElementById('playerWrap');
- var bar=document.getElementById('ccBar');
- if(!video||!wrap||!bar)return;
- var playBtn=document.getElementById('ccPlayBtn');
- var seek=document.getElementById('ccSeek');
- var timeEl=document.getElementById('ccTime');
- var muteBtn=document.getElementById('ccMuteBtn');
- var vol=document.getElementById('ccVol');
- var ccBtn=document.getElementById('ccBtn');
- var ccMenu=document.getElementById('ccMenu');
- var fsBtn=document.getElementById('ccFsBtn');
- var hideTimer=null;
-
- function fmt(s){
-  if(!isFinite(s)||s==null)return '0:00';
-  s=Math.max(0,Math.floor(s));
-  var h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
-  return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(sec).padStart(2,'0');
- }
- function showBar(){
-  wrap.classList.remove('cc-hide');
-  clearTimeout(hideTimer);
-  if(!video.paused)hideTimer=setTimeout(function(){wrap.classList.add('cc-hide');ccMenu.style.display='none';},3500);
- }
- function refreshPlayIcon(){playBtn.innerHTML=video.paused?'&#9654;':'&#10074;&#10074;';}
- function refreshTime(){
-  var d=video.duration;
-  if(!isFinite(d)){timeEl.textContent=fmt(video.currentTime)+' / LIVE';seek.disabled=true;}
-  else{timeEl.textContent=fmt(video.currentTime)+' / '+fmt(d);seek.disabled=false;seek.value=d?video.currentTime/d*100:0;}
- }
- function ccActive(){
-  for(var i=0;i<video.textTracks.length;i++){if(video.textTracks[i].mode==='showing')return true;}
-  return false;
- }
- function refreshCcBtn(){ccBtn.classList.toggle('cc-on',ccActive());}
-
- video.addEventListener('play',function(){refreshPlayIcon();showBar();});
- video.addEventListener('pause',function(){refreshPlayIcon();wrap.classList.remove('cc-hide');clearTimeout(hideTimer);});
- video.addEventListener('timeupdate',refreshTime);
- video.addEventListener('loadedmetadata',refreshTime);
- video.addEventListener('volumechange',function(){
-  vol.value=video.muted?0:video.volume;
-  muteBtn.innerHTML=video.muted?'&#128263;':'&#128266;';
- });
- if(video.textTracks)video.textTracks.addEventListener('change',refreshCcBtn);
-
- playBtn.addEventListener('click',function(e){e.stopPropagation();if(video.paused)video.play().catch(function(){});else video.pause();});
- video.addEventListener('click',function(){if(video.paused)video.play().catch(function(){});else video.pause();});
- seek.addEventListener('input',function(){if(isFinite(video.duration))video.currentTime=video.duration*seek.value/100;});
- vol.addEventListener('input',function(){video.muted=false;video.volume=Number(vol.value);});
- muteBtn.addEventListener('click',function(e){e.stopPropagation();video.muted=!video.muted;});
- fsBtn.addEventListener('click',function(e){
-  e.stopPropagation();
-  if(document.fullscreenElement)document.exitFullscreen();
-  else if(wrap.requestFullscreen)wrap.requestFullscreen();
- });
- ccBtn.addEventListener('click',function(e){
-  e.stopPropagation();
-  if(ccMenu.style.display==='block'){ccMenu.style.display='none';return;}
-  ccMenu.innerHTML='';
-  var sel=document.getElementById('subtitleSelect');
-  var opts=sel?sel.querySelectorAll('option'):[]; 
-  var found=0;
-  opts.forEach(function(o){
-   if(!o.value)return;
-   found++;
-   var b=document.createElement('button');
-   b.type='button';
-   b.textContent=o.textContent;
-   if(ccActive()&&video.querySelector('track[data-cpi-subtitle]')&&video.querySelector('track[data-cpi-subtitle]').label===o.textContent)b.className='cc-active';
-   b.addEventListener('click',function(ev){
-    ev.stopPropagation();
-    sel.value=o.value;
-    sel.dispatchEvent(new Event('change'));
-    ccMenu.style.display='none';
-    setTimeout(refreshCcBtn,600);
-   });
-   ccMenu.appendChild(b);
-  });
-  if(!found){
-   var info=document.createElement('button');
-   info.type='button';
-   info.textContent='Belum ada subtitle. Tekan CC - CARI SUBTITLE FILM dulu.';
-   info.addEventListener('click',function(ev){ev.stopPropagation();ccMenu.style.display='none';});
-   ccMenu.appendChild(info);
-  }
-  var off=document.createElement('button');
-  off.type='button';
-  off.textContent='Mati';
-  off.addEventListener('click',function(ev){
-   ev.stopPropagation();
-   for(var i=0;i<video.textTracks.length;i++)video.textTracks[i].mode='disabled';
-   refreshCcBtn();
-   ccMenu.style.display='none';
-  });
-  ccMenu.appendChild(off);
-  ccMenu.style.display='block';
-  showBar();
- });
- ['pointermove','touchstart'].forEach(function(ev){wrap.addEventListener(ev,showBar,{passive:true});});
- refreshPlayIcon();
- refreshTime();
-})();
 </script>
 
 </body>
