@@ -758,6 +758,13 @@ function playWithVLC(){
  }
 }
 
+function toStreamProxy(raw){
+  try{
+    const u2=new URL(/^https?:\/\//i.test(raw)?raw:'http://'+raw);
+    return '/stream/'+u2.protocol.replace(':','')+'/'+u2.host+u2.pathname+u2.search;
+  }catch(e){ return raw; }
+}
+
 async function playCurrent(){
  if(!currentStream||!account)return;
 
@@ -787,7 +794,7 @@ async function playCurrent(){
   ext=currentStream.container_extension||'mp4';
   url=account.host.replace(/\/+$/,'')+'/series/'+u+'/'+p+'/'+id+'.'+ext;
  }else{
-  url=account.host.replace(/\/+$/,'')+'/live/'+u+'/'+p+'/'+id+'.'+ext;
+  url=toStreamProxy(account.host.replace(/\/+$/,'')+'/live/'+u+'/'+p+'/'+id+'.'+ext);
  }
 
  currentMovieUrl=type==='movie'?(directUrl||url):null;
