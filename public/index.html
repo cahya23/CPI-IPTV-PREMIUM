@@ -55,6 +55,288 @@ button:focus,select:focus,input:focus{
 #categoryBar{
  scroll-behavior:smooth;
 }
+/* CPI IPTV TWO COLUMN FIXED PLAYER */
+
+/* CPI IPTV TWO COLUMN FIXED PLAYER */
+body.player-mode{
+ height:100vh;
+ height:100dvh;
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+}
+body.player-mode header{
+ flex:0 0 auto;
+ padding:5px 8px;
+}
+body.player-mode header img{
+ max-height:48px;
+ width:auto !important;
+ max-width:70% !important;
+ margin:2px auto !important;
+}
+body.player-mode header h1{font-size:16px;margin:3px}
+body.player-mode header p{font-size:10px;margin:2px}
+body.player-mode main{
+ flex:1 1 0;
+ min-height:0;
+ overflow:hidden;
+ padding:6px;
+}
+body.player-mode #playerPage{
+ height:100%;
+ min-height:0;
+}
+body.player-mode #tvContent{
+ height:100%;
+ min-height:0;
+ display:grid;
+ grid-template-columns:minmax(105px,25%) minmax(0,1fr);
+ gap:8px;
+ overflow:hidden;
+}
+body.player-mode #categoryPanel{
+ min-width:0;
+ min-height:0;
+ overflow-y:auto;
+ overflow-x:hidden;
+ background:#101722;
+ border:1px solid #80652e;
+ border-radius:8px;
+ padding:4px;
+}
+body.player-mode #categoryBar{
+ display:flex !important;
+ flex-direction:column;
+ align-items:stretch;
+ gap:5px !important;
+ overflow:visible !important;
+ padding:4px !important;
+}
+body.player-mode #categoryBar button{
+ width:100%;
+ min-height:40px;
+ white-space:normal !important;
+ overflow-wrap:anywhere;
+ font-size:12px;
+ margin:0;
+}
+body.player-mode #mainPanel{
+ min-width:0;
+ min-height:0;
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+}
+body.player-mode #playerFixed{
+ flex:0 0 auto;
+ min-width:0;
+ overflow-y:auto;
+ max-height:62%;
+ padding:2px;
+}
+body.player-mode #playerFixed h2{
+ font-size:15px;
+ margin:3px 0;
+}
+body.player-mode #player{
+ display:block;
+ width:100%;
+ max-height:25vh;
+ max-height:25dvh;
+ object-fit:contain;
+ background:#000;
+}
+body.player-mode #playerFixed button{
+ padding:7px;
+ margin:2px;
+ font-size:11px;
+}
+body.player-mode #playing{
+ font-size:11px;
+ max-height:32px;
+ overflow:auto;
+}
+body.player-mode #formatButtons{
+ display:flex;
+ gap:4px;
+}
+body.player-mode #formatButtons button{flex:1}
+body.player-mode nav{
+ display:flex;
+ gap:3px;
+ padding:3px 0;
+}
+body.player-mode nav button{
+ flex:1;
+ min-width:0;
+}
+body.player-mode #channelArea{
+ flex:1 1 0;
+ min-height:0;
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+ border-top:1px solid #80652e;
+}
+body.player-mode #search{
+ flex:0 0 auto;
+ width:100%;
+ padding:8px;
+ margin:4px 0;
+}
+body.player-mode #list{
+ flex:1 1 0;
+ min-height:0;
+ overflow-y:auto;
+ overflow-x:hidden;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+ padding-bottom:12px;
+}
+body.player-mode #list .card{
+ margin:4px 0;
+ padding:10px;
+}
+body.player-mode button:focus,
+body.player-mode .card:focus{
+ outline:3px solid #e8bd55;
+ outline-offset:2px;
+}
+@media (min-width:800px){
+ body.player-mode #tvContent{
+  grid-template-columns:minmax(170px,22%) minmax(0,1fr);
+  gap:12px;
+ }
+ body.player-mode #playerFixed{
+  max-height:58%;
+ }
+ body.player-mode #player{
+  max-height:32vh;
+ }
+ body.player-mode #categoryBar button{
+  font-size:15px;
+  min-height:48px;
+ }
+ body.player-mode #list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:start;
+  gap:6px;
+ }
+}
+
+/* CPI IPTV SMALLER TEXT */
+
+/* CPI IPTV SMALLER TEXT */
+body.player-mode #categoryBar button{
+ font-size:10px !important;
+ padding:6px 4px !important;
+ min-height:34px !important;
+}
+body.player-mode #playerFixed h2{
+ font-size:13px !important;
+}
+body.player-mode #playerFixed button{
+ font-size:10px !important;
+ padding:6px !important;
+}
+body.player-mode #playing{
+ font-size:10px !important;
+}
+body.player-mode #search{
+ font-size:11px !important;
+ padding:7px !important;
+}
+body.player-mode #list .card{
+ font-size:11px !important;
+ padding:8px !important;
+}
+@media(min-width:800px){
+ body.player-mode #categoryBar button{font-size:13px !important}
+ body.player-mode #list .card{font-size:13px !important}
+}
+
+/* CPI IPTV SCROLL REPAIR */
+
+/* CPI IPTV SCROLL REPAIR */
+body.player-mode #tvContent{
+ grid-template-rows:minmax(0,1fr) !important;
+}
+body.player-mode #categoryPanel{
+ display:flex !important;
+ flex-direction:column !important;
+ min-height:0 !important;
+ overflow:hidden !important;
+}
+body.player-mode #categoryBar{
+ flex:1 1 0 !important;
+ min-height:0 !important;
+ overflow-y:auto !important;
+ overflow-x:hidden !important;
+ touch-action:pan-y;
+ overscroll-behavior:contain;
+}
+body.player-mode #mainPanel{
+ height:100% !important;
+ min-height:0 !important;
+}
+body.player-mode #channelArea{
+ flex:1 1 0 !important;
+ height:0 !important;
+ min-height:0 !important;
+ overflow:hidden !important;
+}
+body.player-mode #list{
+ display:block;
+ flex:1 1 0 !important;
+ height:0 !important;
+ min-height:0 !important;
+ overflow-y:scroll !important;
+ overflow-x:hidden !important;
+ touch-action:pan-y;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+}
+@media(min-width:800px){
+ body.player-mode #list{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+}
+
+/* CPI IPTV ANDROID TV SCROLL FIX */
+
+/* CPI IPTV ANDROID TV SCROLL FIX */
+@media(min-width:800px){
+ body.player-mode #channelArea{
+  display:flex !important;
+  flex-direction:column !important;
+  flex:1 1 0 !important;
+  height:0 !important;
+  min-height:0 !important;
+  overflow:hidden !important;
+ }
+ body.player-mode #list{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  grid-auto-rows:max-content !important;
+  align-content:start !important;
+  flex:1 1 0 !important;
+  height:0 !important;
+  min-height:0 !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  overscroll-behavior:contain;
+  scroll-behavior:auto;
+  padding-bottom:30px;
+ }
+ body.player-mode #list .card{
+  min-height:48px;
+  scroll-margin:12px;
+ }
+}
+
 </style>
 </head>
 <body>
@@ -72,44 +354,50 @@ button:focus,select:focus,input:focus{
 <button id="loginBtn" onclick="login()">CONNECT IPTV</button>
 <div id="status">Silakan login akun IPTV.</div>
 </div>
+
 <div id="playerPage" style="display:none;">
-<button onclick="logout()" style="background:#c62828;color:white;padding:12px;width:100%;margin-bottom:12px;">LOGOUT</button>
-<h2>PEMUTAR LIVE TV</h2>
-<video id="player" controls playsinline></video>
-<button id="audioScan" onclick="scanAudio()" style="background:#d5ad45;color:#111;font-weight:bold;width:100%;padding:12px;margin-top:8px">SCAN AUDIO FILM</button>
-<select id="audioSelect" style="display:none;width:100%;padding:10px;background:#222;color:white;margin-top:8px">
-<option value="-1">Pilih Audio</option>
-</select>
-<button id="subtitleScan" onclick="scanSubtitles()" style="display:none;background:#d5ad45;color:#111;font-weight:bold;width:100%;padding:12px">CC - CARI SUBTITLE FILM</button>
-<select id="subtitleSelect" style="display:none;width:100%;padding:10px;background:#222;color:white">
-<option value="">Pilih subtitle</option>
-</select>
-<button id="vlcButton" onclick="playWithVLC()" style="display:none;background:#d5ad45;color:#111;font-weight:bold;width:100%;padding:14px">▶ PUTAR DENGAN VLC</button>
-<div id="playing">Belum ada channel dipilih.</div>
-
-
-<button onclick="changeFormat('m3u8')">FORMAT HLS</button>
-<button onclick="changeFormat('ts')">FORMAT TS</button>
-
-<nav>
-<button onclick="loadData('get_live_streams')">LIVE TV</button>
-<button onclick="loadData('get_vod_streams')">MOVIES</button>
-<button onclick="loadData('get_series')">SERIES</button>
-</nav>
-<div id="statusPlayer" style="padding:8px;color:#d5ad45"></div>
-<div id="tvContent">
- <div id="categoryBar" style="display:flex;gap:8px;overflow-x:auto;padding:10px 0"></div>
- <div id="channelArea">
-  <input id="search" placeholder="Cari channel..." oninput="filterList()">
-  <div id="list"></div>
+ <div id="tvContent">
+  <aside id="categoryPanel">
+   <div id="categoryBar" style="display:flex;gap:8px;overflow-x:auto;padding:10px 0"></div>
+  </aside>
+  <section id="mainPanel">
+   <div id="playerFixed">
+    <button onclick="logout()" style="background:#c62828;color:white;padding:12px;width:100%;margin-bottom:8px;">LOGOUT</button>
+    <h2>PEMUTAR LIVE TV</h2>
+    <video id="player" controls playsinline></video>
+    <button id="audioScan" onclick="scanAudio()" style="background:#d5ad45;color:#111;font-weight:bold;width:100%;padding:12px;margin-top:8px">SCAN AUDIO FILM</button>
+    <select id="audioSelect" style="display:none;width:100%;padding:10px;background:#222;color:white;margin-top:8px">
+     <option value="-1">Pilih Audio</option>
+    </select>
+    <button id="subtitleScan" onclick="scanSubtitles()" style="display:none;background:#d5ad45;color:#111;font-weight:bold;width:100%;padding:12px">CC - CARI SUBTITLE</button>
+    <select id="subtitleSelect" style="display:none;width:100%;padding:10px;background:#222;color:white">
+     <option value="">Pilih subtitle</option>
+    </select>
+    <button id="vlcButton" onclick="playWithVLC()" style="display:none;background:#d5ad45;color:#111;font-weight:bold;width:100%;padding:14px">▶ PUTAR DENGAN VLC</button>
+    <div id="playing">Belum ada channel dipilih.</div>
+    <div id="formatButtons">
+     <button onclick="changeFormat('m3u8')">FORMAT HLS</button>
+     <button onclick="changeFormat('ts')">FORMAT TS</button>
+    </div>
+    <nav>
+     <button onclick="loadData('get_live_streams')">LIVE TV</button>
+     <button onclick="loadData('get_vod_streams')">MOVIES</button>
+     <button onclick="loadData('get_series')">SERIES</button>
+    </nav>
+   </div>
+   <div id="channelArea">
+    <input id="search" placeholder="Cari channel..." oninput="filterList()">
+    <div id="list"></div>
+   </div>
+  </section>
  </div>
-</div>
 </div>
 </main>
 <script>
 let account=null;
 let items=[];
 let currentStream=null;
+let currentSeries=null;
 let currentMovieUrl=null;
 let currentFormat='m3u8';
 let hls=null;
@@ -148,10 +436,83 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 function message(t){
  document.getElementById('status').textContent=t;
- const sp=document.getElementById('statusPlayer');
- if(sp) sp.textContent=t;
+}
+
+async function openSeries(item){
+ if(!account)return;
+ const seriesId=item.series_id||item.stream_id;
+ if(!seriesId){
+  message('ID serial tidak ditemukan.');
+  return;
+ }
+ currentSeries=item;
+ const list=document.getElementById('list');
+ list.innerHTML='<p style="padding:12px">Memuat episode...</p>';
+ message('Mengambil daftar episode '+(item.name||'Serial')+'...');
+ try{
+  const response=await fetch('/api/xtream',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    host:account.host,
+    username:account.username,
+    password:account.password,
+    action:'get_series_info',
+    series_id:seriesId
+   })
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||'Gagal mengambil detail serial.');
+  const payload=result.data||result;
+  console.log('CPI SERIES RESPONSE:',JSON.stringify({
+   keys:Object.keys(payload||{}),
+   episodesType:Array.isArray(payload.episodes)?'array':typeof payload.episodes,
+   episodesKeys:payload.episodes&&typeof payload.episodes==='object'?Object.keys(payload.episodes).slice(0,10):[],
+   error:result.error||null
+  }));
+  const seasons=payload.episodes||{};
+  list.innerHTML='';
+  const seasonKeys=Object.keys(seasons);
+  if(!seasonKeys.length){
+   list.innerHTML='<p style="padding:12px">Episode tidak ditemukan.</p>';
+   message('Tidak ada episode untuk serial ini.');
+   return;
+  }
+  seasonKeys.sort((a,b)=>Number(a)-Number(b)).forEach(season=>{
+   const heading=document.createElement('h3');
+   heading.textContent='Season '+season;
+   list.appendChild(heading);
+   const episodes=Array.isArray(seasons[season])?seasons[season]:[];
+   episodes.forEach(ep=>{
+    const el=document.createElement('div');
+    el.className='card';
+    el.tabIndex=0;
+    el.setAttribute('role','button');
+    el.textContent='▶ Episode '+(ep.episode_num||'')+' - '+(ep.title||ep.name||'Tanpa judul');
+    el.onclick=()=>{
+     if(!ep.id){
+      message('ID episode tidak ditemukan.');
+      return;
+     }
+     currentStream={
+      ...ep,
+      stream_id:ep.id,
+      name:(item.name||'Serial')+' - '+(ep.title||ep.name||'Episode'),
+      mediaType:'series'
+     };
+     playCurrent();
+    };
+    list.appendChild(el);
+   });
+  });
+  message('Episode serial berhasil dimuat.');
+ }catch(error){
+  list.innerHTML='<p style="padding:12px">Gagal memuat episode.</p>';
+  message('Kesalahan Series: '+error.message);
+ }
 }
 function logout(){
+ document.body.classList.remove('player-mode');
  localStorage.removeItem('cpi_iptv_account');
  account=null;
  document.getElementById('loginPage').style.display='block';
@@ -183,6 +544,7 @@ async function login(){
  await loadLiveCategories();
 document.getElementById('loginPage').style.display='none';
 document.getElementById('playerPage').style.display='block';
+document.body.classList.add('player-mode');
  }catch(e){
  account=null;
  message('Login gagal: '+e.message);
@@ -308,10 +670,9 @@ async function loadData(action){
   const d=await r.json();
   if(!r.ok || !d.success) throw Error(d.error || 'Gagal mengambil data');
 
-  console.log('CPI DEBUG:',action,'Jumlah:',Array.isArray(d.data)?d.data.length:'BUKAN ARRAY','Contoh:',d.data?.[0]);
   items=Array.isArray(d.data)?d.data:[];
   render(items,action);
-  message('Ditemukan '+items.length+' konten. Contoh: '+(items[0]?JSON.stringify(items[0]).slice(0,120):'tidak ada'));
+  message('Ditemukan '+items.length+' konten.');
  }catch(e){
   message('Gagal: '+e.message);
  }
@@ -347,7 +708,7 @@ function render(data,action){
   }else if(action==='get_vod_streams'){
    el.onclick=()=>playChannel(item,'movie');
   }else if(action==='get_series'){
-   el.onclick=()=>message('Serial dipilih: '+(item.name||'Tanpa nama')+'. Fitur episode akan disiapkan berikutnya.');
+   el.onclick=()=>openSeries(item);
   }
 
   list.appendChild(el);
@@ -397,14 +758,7 @@ function playWithVLC(){
  }
 }
 
-function streamUrl(host,kind,u,p,id,ext){
- const h=new URL(host);
- const scheme=h.protocol.replace(':','');
- return window.location.origin+'/stream/'+scheme+'/'+h.host+'/'+kind+'/'+u+'/'+p+'/'+id+'.'+ext;
-}
-
 function playCurrent(){
-
  if(!currentStream||!account)return;
 
  const id=encodeURIComponent(currentStream.stream_id);
@@ -418,16 +772,19 @@ function playCurrent(){
  if(type==='movie'){
   ext=currentStream.container_extension||'mp4';
   message('Format film: '+ext+' | ID tersedia: '+Boolean(currentStream.stream_id));
-  url=streamUrl(account.host,'movie',u,p,id,ext);
+  url=account.host.replace(/\/+$/,'')+'/movie/'+u+'/'+p+'/'+id+'.'+ext;
+ }else if(type==='series'){
+  ext=currentStream.container_extension||'mp4';
+  url=account.host.replace(/\/+$/,'')+'/series/'+u+'/'+p+'/'+id+'.'+ext;
  }else{
-  url=streamUrl(account.host,'live',u,p,id,ext);
+  url=account.host.replace(/\/+$/,'')+'/live/'+u+'/'+p+'/'+id+'.'+ext;
  }
 
  currentMovieUrl=type==='movie'?url:null;
  const vlcButton=document.getElementById('vlcButton');
  if(vlcButton)vlcButton.style.display=type==='movie'?'block':'none';
  const subtitleButton=document.getElementById('subtitleScan');
- if(subtitleButton)subtitleButton.style.display=type==='movie'?'block':'none';
+ if(subtitleButton)subtitleButton.style.display=['movie','series'].includes(type)?'block':'none';
 
  const subtitleSelect=document.getElementById('subtitleSelect');
  if(subtitleSelect){
@@ -479,8 +836,8 @@ function playCurrent(){
 
 
 async function scanAudio(){
- if(!account || !currentStream || currentStream.mediaType!=='movie'){
-  message('Pilih film terlebih dahulu.');
+ if(!account || !currentStream || !['movie','series'].includes(currentStream.mediaType)){
+  message('Pilih film atau episode terlebih dahulu.');
   return;
  }
 
@@ -496,8 +853,10 @@ async function scanAudio(){
     host:account.host,
     username:account.username,
     password:account.password,
+    media_type:currentStream.mediaType,
     stream_id:currentStream.stream_id,
-    extension:currentStream.container_extension||'mkv'
+    media_type:currentStream.mediaType,
+    extension:currentStream.container_extension||'mp4'
    })
   });
 
@@ -533,8 +892,8 @@ async function scanAudio(){
 }
 
 async function scanSubtitles(){
- if(!account || !currentStream || currentStream.mediaType!=='movie'){
-  message('Pilih film terlebih dahulu.');
+ if(!account || !currentStream || !['movie','series'].includes(currentStream.mediaType)){
+  message('Pilih film atau episode terlebih dahulu.');
   return;
  }
 
@@ -577,7 +936,7 @@ async function scanSubtitles(){
   message('Pemeriksaan subtitle gagal: '+e.message);
  }finally{
   button.disabled=false;
-  button.textContent='CC - CARI SUBTITLE FILM';
+  button.textContent='CC - CARI SUBTITLE';
  }
 }
 
@@ -607,6 +966,7 @@ async function activateSubtitle(){
     host:account.host,
     username:account.username,
     password:account.password,
+    media_type:currentStream.mediaType,
     stream_id:currentStream.stream_id,
     extension:currentStream.container_extension||'mkv',
     track_index:Number(select.value)
@@ -712,6 +1072,10 @@ window.addEventListener('load', function() {
   console.error('Pemulihan akun gagal:', e);
  }
 });
+
+// CPI IPTV TV REMOTE FOCUS SCROLL
+
+
 </script>
 
 </body>
