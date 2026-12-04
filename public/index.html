@@ -542,6 +542,7 @@ async function login(){
  localStorage.setItem('cpi_iptv_account',JSON.stringify(account));
  message('Login berhasil! Selamat datang '+(d.user_info.username||'pengguna'));
  await loadLiveCategories();
+ probeLocalBridge();
 document.getElementById('loginPage').style.display='none';
 document.getElementById('playerPage').style.display='block';
 document.body.classList.add('player-mode');
@@ -758,10 +759,23 @@ function playWithVLC(){
  }
 }
 
+let localBridge=false;
+async function probeLocalBridge(){
+  try{
+    const c=new AbortController();
+    const t=setTimeout(()=>c.abort(),2500);
+    const r=await fetch('http://127.0.0.1:3000/',{signal:c.signal});
+    clearTimeout(t);
+    localBridge=r.ok;
+    if(localBridge)message('Mode lokal aktif — live TV lewat server HP');
+  }catch(e){ localBridge=false; }
+}
+
 function toStreamProxy(raw){
   try{
     const u2=new URL(/^https?:\/\//i.test(raw)?raw:'http://'+raw);
-    return '/stream/'+u2.protocol.replace(':','')+'/'+u2.host+u2.pathname+u2.search;
+    const pp='/stream/'+u2.protocol.replace(':','')+'/'+u2.host+u2.pathname+u2.search;
+    return localBridge?'http://127.0.0.1:3000'+pp:pp;
   }catch(e){ return raw; }
 }
 
