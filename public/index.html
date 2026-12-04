@@ -758,7 +758,7 @@ function playWithVLC(){
  }
 }
 
-function playCurrent(){
+async function playCurrent(){
  if(!currentStream||!account)return;
 
  const id=encodeURIComponent(currentStream.stream_id);
@@ -768,11 +768,21 @@ function playCurrent(){
 
  let ext=currentFormat;
  let url='';
+ let directUrl='';
 
  if(type==='movie'){
-  ext=currentStream.container_extension||'mp4';
-  message('Format film: '+ext+' | ID tersedia: '+Boolean(currentStream.stream_id));
-  url=account.host.replace(/\/+$/,'')+'/movie/'+u+'/'+p+'/'+id+'.'+ext;
+  directUrl=account.host.replace(/\/+$/,'')+'/movie/'+u+'/'+p+'/'+id+'.'+(currentStream.container_extension||'mkv');
+  ext='m3u8';
+  message('Mengubah film ke format web... tunggu sebentar');
+  try{
+   const r=await fetch('/api/movie-hls/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:account.host,stream_id:currentStream.stream_id,extension:currentStream.container_extension||'mkv',username:account.username,password:account.password})});
+   const d=await r.json();
+   if(!r.ok||!d.success)throw new Error(d.error||'Gagal mengubah film');
+   url=d.playlist;
+  }catch(e){
+   message('Film gagal diubah: '+e.message+' — coba lewat VLC.');
+   return;
+  }
  }else if(type==='series'){
   ext=currentStream.container_extension||'mp4';
   url=account.host.replace(/\/+$/,'')+'/series/'+u+'/'+p+'/'+id+'.'+ext;
@@ -780,7 +790,7 @@ function playCurrent(){
   url=account.host.replace(/\/+$/,'')+'/live/'+u+'/'+p+'/'+id+'.'+ext;
  }
 
- currentMovieUrl=type==='movie'?url:null;
+ currentMovieUrl=type==='movie'?(directUrl||url):null;
  const vlcButton=document.getElementById('vlcButton');
  if(vlcButton)vlcButton.style.display=type==='movie'?'block':'none';
  const subtitleButton=document.getElementById('subtitleScan');
